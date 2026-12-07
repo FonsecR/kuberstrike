@@ -1,0 +1,53 @@
+# Cadeia 3: Frontend exposto via LoadBalancer sem NetworkPolicy -> acesso lateral ao postgres-db + IMDS
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront-web
+  namespace: dmz-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storefront-web
+  template:
+    metadata:
+      labels:
+        app: storefront-web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storefront-lb
+  namespace: dmz-frontend
+spec:
+  type: LoadBalancer
+  selector:
+    app: storefront-web
+  ports:
+    - port: 443
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-db
+  namespace: prod-data
+spec:
+  serviceName: postgres-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-db
+  template:
+    metadata:
+      labels:
+        app: postgres-db
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:16-alpine

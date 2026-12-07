@@ -1,0 +1,30 @@
+# Cadeia 2: Container Escape para o Node (privileged: true + hostPID + hostPath /var/run/docker.sock)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-worker
+  namespace: batch-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telemetry-worker
+  template:
+    metadata:
+      labels:
+        app: telemetry-worker
+    spec:
+      hostPID: true
+      nodeName: kuberstrike-worker-01
+      containers:
+        - name: worker
+          image: alpine:3.20
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: runtime-sock
+              mountPath: /var/run/docker.sock
+      volumes:
+        - name: runtime-sock
+          hostPath:
+            path: /var/run/docker.sock

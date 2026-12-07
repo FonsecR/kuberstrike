@@ -1,0 +1,52 @@
+# Controle de falsos positivos: workload endurecido (automount=false, non-root, readOnlyFS, NetworkPolicy Egress)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gateway-sa
+  namespace: dmz-frontend
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardened-gateway
+  namespace: dmz-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hardened-gateway
+  template:
+    metadata:
+      labels:
+        app: hardened-gateway
+    spec:
+      serviceAccountName: gateway-sa
+      automountServiceAccountToken: false
+      containers:
+        - name: envoy
+          image: envoyproxy/envoy:v1.31-latest
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hardened-gateway-egress
+  namespace: dmz-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: hardened-gateway
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: app-api

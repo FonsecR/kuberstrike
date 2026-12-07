@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kuberstrike"
+version = "1.0.0"
+description = "Kubernetes Attack Path & Lateral Movement Auditor (Live Cluster + Shift-Left YAML/GitOps, NetworkX Graph, Interactive HTML & SARIF 2.1.0)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Renato Fonseca" }]
+requires-python = ">=3.11"
+dependencies = [
+    "kubernetes>=30.1",
+    "networkx>=3.3",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "rich>=13.7",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+kuberstrike = "kuberstrike.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["kuberstrike*"]

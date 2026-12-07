@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dmz-frontend
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app-api
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: batch-worker
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-data
